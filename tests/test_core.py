@@ -9,3 +9,8 @@ def test_parse():
 def test_diff():
     d = diff_envs({"A": "1", "B": "2", "C": "3"}, {"B": "2", "C": "x", "D": "4"})
     assert d == {"only_a": ["A"], "only_b": ["D"], "changed": ["C"]}
+
+
+def test_quoted_value_with_inline_comment():
+    env = parse_env('A="foo" # comment\nB=\'bar\' # comment\nC="a # b"\nD=plain # note\n')
+    assert env == {"A": "foo", "B": "bar", "C": "a # b", "D": "plain"}

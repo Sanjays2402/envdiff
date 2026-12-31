@@ -5,8 +5,11 @@ _LINE = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_.]*)\s*=\s*(.*)$")
 
 def _unquote(value: str) -> str:
     value = value.strip()
-    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-        return value[1:-1]
+    if len(value) >= 2 and value[0] in "\"'":
+        end = value.find(value[0], 1)
+        # Quoted value, optionally followed by an inline comment: A="foo" # note
+        if end != -1 and re.fullmatch(r"\s*(#.*)?", value[end + 1:]):
+            return value[1:end]
     # strip trailing inline comment on unquoted values
     return re.split(r"\s+#", value, maxsplit=1)[0].strip()
 
