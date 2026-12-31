@@ -6,6 +6,14 @@ def test_parse():
     assert env == {"A": "1", "B": "two words", "C": "3"}
 
 
+def test_parse_quoted_values_with_inline_comments():
+    env = parse_env(
+        'A="foo" # comment\nB=\'bar\' # comment\n'
+        'C="a # b" # comment\nD=plain # note\n'
+    )
+    assert env == {"A": "foo", "B": "bar", "C": "a # b", "D": "plain"}
+
+
 def test_diff():
     d = diff_envs({"A": "1", "B": "2", "C": "3"}, {"B": "2", "C": "x", "D": "4"})
     assert d == {"only_a": ["A"], "only_b": ["D"], "changed": ["C"]}

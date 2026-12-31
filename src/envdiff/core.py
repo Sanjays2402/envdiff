@@ -5,6 +5,9 @@ _LINE = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_.]*)\s*=\s*(.*)$")
 
 def _unquote(value: str) -> str:
     value = value.strip()
+    quoted_with_comment = re.fullmatch(r"(['\"])(.*)\1\s+#.*", value)
+    if quoted_with_comment:
+        return quoted_with_comment.group(2)
     if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
         return value[1:-1]
     # strip trailing inline comment on unquoted values
