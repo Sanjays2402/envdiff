@@ -10,6 +10,15 @@ envdiff .env.example .env
 Output: `-` key only in the first file, `+` only in the second, `~` value differs (add `--values` to show them).
 Exit code is `1` when differences exist, so it works in CI.
 
+For scripts and CI, use `--json` to emit only a machine-readable document:
+
+```bash
+envdiff --json .env.example .env
+envdiff --json --values .env.example .env
+```
+
+Without `--values`, changed entries remain key names. With it, they are objects containing `key`, `a`, and `b`. Identical files emit empty arrays and exit `0`; differences exit `1`; unreadable files report on stderr and exit `2`.
+
 ## Develop
 ```
 pip install -e . pytest && pytest
