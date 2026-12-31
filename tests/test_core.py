@@ -6,19 +6,23 @@ def test_parse():
     assert env == {"A": "1", "B": "two words", "C": "3"}
 
 
-def test_quoted_values_before_comments():
+def test_parse_quoted_values_with_inline_comments():
+    env = parse_env(
+        'A="foo" # comment\nB=\'bar\' # comment\n'
+        'C="a # b" # comment\nD=plain # note\n'
+    )
+    assert env == {"A": "foo", "B": "bar", "C": "a # b", "D": "plain"}
+
+
+def test_quoted_comment_does_not_extend_value():
     text = r"""
-A="foo" # comment
-B='bar'  # note
-C="a # b" # another "quote"
-D='  spaced  ' # preserve spaces
-E=plain # note
-F="say \"hi\" # ok" # note
-G="" # empty
+A="foo" # use "bar" # later
+B='  spaced  ' # was 'old' # note
+C="say \"hi\" # ok" # ignored
+D="" # empty
 """
     assert parse_env(text) == {
-        "A": "foo", "B": "bar", "C": "a # b", "D": "  spaced  ",
-        "E": "plain", "F": r'say \"hi\" # ok', "G": "",
+        "A": "foo", "B": "  spaced  ", "C": r'say \"hi\" # ok', "D": "",
     }
 
 
