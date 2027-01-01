@@ -14,6 +14,18 @@ def test_parse_quoted_values_with_inline_comments():
     assert env == {"A": "foo", "B": "bar", "C": "a # b", "D": "plain"}
 
 
+def test_quoted_comment_does_not_extend_value():
+    text = r"""
+A="foo" # use "bar" # later
+B='  spaced  ' # was 'old' # note
+C="say \"hi\" # ok" # ignored
+D="" # empty
+"""
+    assert parse_env(text) == {
+        "A": "foo", "B": "  spaced  ", "C": r'say \"hi\" # ok', "D": "",
+    }
+
+
 def test_diff():
     d = diff_envs({"A": "1", "B": "2", "C": "3"}, {"B": "2", "C": "x", "D": "4"})
     assert d == {"only_a": ["A"], "only_b": ["D"], "changed": ["C"]}

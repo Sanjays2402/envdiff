@@ -1,17 +1,23 @@
 import re
 
 _LINE = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_.]*)\s*=\s*(.*)$")
+_COMMENT = re.compile(r"\s+#")
 
 
 def _unquote(value: str) -> str:
     value = value.strip()
-    quoted_with_comment = re.fullmatch(r"(['\"])(.*)\1\s+#.*", value)
-    if quoted_with_comment:
-        return quoted_with_comment.group(2)
-    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-        return value[1:-1]
+    if value.startswith(("'", '"')):
+        # Only a comment after the closing quote is outside the value.
+        # Skip escaped quotes without changing the original escape sequences.
+        i = 1
+        while i < len(value):
+            if value[i] == value[0] and _COMMENT.match(value, i + 1):
+                return value[1:i]
+            i += 2 if value[i] == "\\" else 1
+        if len(value) >= 2 and value[-1] == value[0]:
+            return value[1:-1]
     # strip trailing inline comment on unquoted values
-    return re.split(r"\s+#", value, maxsplit=1)[0].strip()
+    return _COMMENT.split(value, maxsplit=1)[0].strip()
 
 
 def parse_env(text: str) -> dict:
